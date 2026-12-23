@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#F4F4F5"/>
+  <rect x="32" y="32" width="736" height="436" rx="16" stroke="#E4E4E7" stroke-width="2" stroke-dasharray="8 8"/>
+  <g transform="translate(340, 185)">
+    <rect x="0" y="16" width="120" height="84" rx="12" fill="#FFFFFF" stroke="#E11D48" stroke-width="3"/>
+    <circle cx="0" cy="58" r="12" fill="#F4F4F5"/>
+    <circle cx="120" cy="58" r="12" fill="#F4F4F5"/>
+    <line x1="36" y1="22" x2="36" y2="94" stroke="#E4E4E7" stroke-width="2" stroke-dasharray="4 4"/>
+    <rect x="52" y="42" width="48" height="8" rx="4" fill="#18181B"/>
+    <rect x="52" y="60" width="32" height="6" rx="3" fill="#A1A1AA"/>
+  </g>
+  <text x="400" y="325" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#52525B">EventHive Event Banner</text>
+</svg>
