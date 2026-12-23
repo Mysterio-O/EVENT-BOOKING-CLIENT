@@ -38,11 +38,12 @@ export function BookingWidget({ event }: BookingWidgetProps) {
   const [notes, setNotes] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [renderedAt] = useState(() => Date.now());
 
   const unitPrice = toNumber(event.price);
   const totalAmount = unitPrice * quantity;
   const maxOrderQty = Math.min(10, Math.max(0, event.availableSeats));
-  const isPastEvent = new Date(event.eventDate).getTime() <= Date.now();
+  const isPastEvent = new Date(event.eventDate).getTime() <= renderedAt;
   const isCancelled = event.status === "CANCELLED";
   const isSoldOut = event.availableSeats <= 0;
   const bookedPercent =
@@ -96,7 +97,7 @@ export function BookingWidget({ event }: BookingWidgetProps) {
 
       if (res.data.checkoutUrl) {
         toast.success("Redirecting to Stripe Checkout...");
-        window.location.href = res.data.checkoutUrl;
+        window.location.assign(res.data.checkoutUrl);
       } else {
         toast.error("Stripe Checkout URL was not returned by the server.");
         setIsSubmitting(false);

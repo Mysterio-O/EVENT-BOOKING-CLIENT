@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
@@ -32,22 +32,13 @@ export function EditBookingModal({
   onOpenChange,
   onUpdated,
 }: EditBookingModalProps) {
-  const [quantity, setQuantity] = useState(1);
-  const [attendeePhone, setAttendeePhone] = useState("");
-  const [notes, setNotes] = useState("");
+  const [quantity, setQuantity] = useState(booking?.quantity ?? 1);
+  const [attendeePhone, setAttendeePhone] = useState(booking?.attendeePhone || "");
+  const [notes, setNotes] = useState(booking?.notes || "");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
 
   const canEditQuantity = booking?.status === "PENDING";
-
-  useEffect(() => {
-    if (booking) {
-      setQuantity(booking.quantity);
-      setAttendeePhone(booking.attendeePhone || "");
-      setNotes(booking.notes || "");
-      setFieldErrors({});
-    }
-  }, [booking]);
 
   if (!booking) return null;
 

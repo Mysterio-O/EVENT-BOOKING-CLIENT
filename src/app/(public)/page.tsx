@@ -50,7 +50,7 @@ export default function HomePage() {
   };
 
   useEffect(() => {
-    void loadFeatured();
+    void Promise.resolve().then(() => loadFeatured());
   }, []);
 
   const handleHeroSearch = (e: React.FormEvent) => {

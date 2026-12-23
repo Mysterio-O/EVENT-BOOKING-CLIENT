@@ -9,7 +9,7 @@ export const EVENT_CATEGORY_VALUES = [
   "OTHER",
 ] as const;
 
-export const eventFormSchema = z.object({
+const baseEventFields = {
   title: z
     .string()
     .trim()
@@ -33,13 +33,6 @@ export const eventFormSchema = z.object({
     .trim()
     .min(2, "City must be at least 2 characters")
     .max(80, "City cannot exceed 80 characters"),
-  eventDate: z
-    .string()
-    .min(1, "Event date and time is required")
-    .refine((val) => {
-      const parsed = new Date(val);
-      return !Number.isNaN(parsed.getTime()) && parsed.getTime() > Date.now();
-    }, "Event date must be in the future"),
   imageUrl: z.string().trim().url("Please provide a valid image URL"),
   price: z.coerce
     .number()
@@ -50,6 +43,25 @@ export const eventFormSchema = z.object({
     .int("Total seats must be a whole number")
     .min(1, "Total seats must be at least 1")
     .max(100000, "Total seats cannot exceed 100,000"),
+};
+
+export const eventFormSchema = z.object({
+  ...baseEventFields,
+  eventDate: z
+    .string()
+    .min(1, "Event date and time is required")
+    .refine((val) => {
+      const parsed = new Date(val);
+      return !Number.isNaN(parsed.getTime()) && parsed.getTime() > Date.now();
+    }, "Event date must be in the future"),
+});
+
+export const editEventFormSchema = z.object({
+  ...baseEventFields,
+  eventDate: z
+    .string()
+    .min(1, "Event date and time is required")
+    .refine((val) => !Number.isNaN(new Date(val).getTime()), "Invalid event date"),
 });
 
 export type EventFormValues = z.infer<typeof eventFormSchema>;

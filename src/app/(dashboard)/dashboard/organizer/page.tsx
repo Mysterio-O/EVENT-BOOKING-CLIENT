@@ -43,7 +43,7 @@ export default function OrganizerOverviewPage() {
   }, []);
 
   useEffect(() => {
-    void fetchStats();
+    void Promise.resolve().then(() => fetchStats());
   }, [fetchStats]);
 
   return (

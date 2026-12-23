@@ -32,7 +32,10 @@ export function getCookie(name: string): string | null {
 
 export function removeCookie(name: string): void {
   if (typeof document === "undefined") return;
-  document.cookie = `${encodeURIComponent(name)}=; path=/; max-age=0; SameSite=Lax`;
+  const isSecure =
+    typeof window !== "undefined" && window.location.protocol === "https:";
+  const secureFlag = isSecure ? "; Secure" : "";
+  document.cookie = `${encodeURIComponent(name)}=; path=/; max-age=0; SameSite=Lax${secureFlag}`;
 }
 
 export function setAuthCookies(token: string, role: string): void {

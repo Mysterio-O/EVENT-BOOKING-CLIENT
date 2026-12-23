@@ -85,7 +85,7 @@ export default function AttendeeBookingsPage() {
   }, [statusFilter, page]);
 
   useEffect(() => {
-    void fetchBookings();
+    void Promise.resolve().then(() => fetchBookings());
   }, [fetchBookings]);
 
   const handlePayNow = async (bookingId: string) => {
@@ -96,7 +96,7 @@ export default function AttendeeBookingsPage() {
       );
       if (res.data.checkoutUrl) {
         toast.success("Redirecting to Stripe Checkout...");
-        window.location.href = res.data.checkoutUrl;
+        window.location.assign(res.data.checkoutUrl);
       } else {
         toast.error("Checkout URL unavailable.");
         setPayingId(null);
@@ -318,6 +318,7 @@ export default function AttendeeBookingsPage() {
         )}
 
         <EditBookingModal
+          key={editingBooking?.id || "none"}
           booking={editingBooking}
           open={Boolean(editingBooking)}
           onOpenChange={(open) => !open && setEditingBooking(null)}

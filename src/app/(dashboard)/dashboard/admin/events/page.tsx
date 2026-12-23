@@ -82,7 +82,7 @@ export default function AdminEventsPage() {
   }, [debouncedSearch, categoryFilter, statusFilter, page]);
 
   useEffect(() => {
-    void fetchAllEvents();
+    void Promise.resolve().then(() => fetchAllEvents());
   }, [fetchAllEvents]);
 
   const handleConfirm = async () => {

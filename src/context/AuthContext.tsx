@@ -72,7 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void refreshUser();
+    void Promise.resolve().then(() => refreshUser());
   }, [refreshUser]);
 
   const applyAuthSession = useCallback((authData: AuthResponseData): User => {

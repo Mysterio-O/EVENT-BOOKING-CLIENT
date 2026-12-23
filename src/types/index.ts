@@ -41,7 +41,7 @@ export interface User {
 export interface OrganizerSummary {
   id: string;
   name: string;
-  email: string;
+  email?: string;
   avatarUrl: string | null;
 }
 

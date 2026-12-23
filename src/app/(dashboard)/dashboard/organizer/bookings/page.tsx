@@ -71,7 +71,7 @@ export default function OrganizerBookingsPage() {
   }, [eventFilter, statusFilter, page]);
 
   useEffect(() => {
-    void fetchBookings();
+    void Promise.resolve().then(() => fetchBookings());
   }, [fetchBookings]);
 
   const handleStatusChange = async (

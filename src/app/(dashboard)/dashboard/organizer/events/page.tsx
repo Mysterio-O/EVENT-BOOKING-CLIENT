@@ -87,7 +87,7 @@ export default function OrganizerEventsPage() {
   }, [debouncedSearch, statusFilter, page]);
 
   useEffect(() => {
-    void fetchMyEvents();
+    void Promise.resolve().then(() => fetchMyEvents());
   }, [fetchMyEvents]);
 
   const handleConfirm = async () => {

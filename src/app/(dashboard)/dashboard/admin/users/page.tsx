@@ -81,7 +81,7 @@ export default function AdminUsersPage() {
   }, [debouncedSearch, roleFilter, blockedFilter, page]);
 
   useEffect(() => {
-    void fetchUsers();
+    void Promise.resolve().then(() => fetchUsers());
   }, [fetchUsers]);
 
   const handleRoleChange = async (targetUser: User, newRole: Role) => {

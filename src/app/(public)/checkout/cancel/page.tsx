@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { XCircle, RefreshCw, Loader2, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
+import { RoleGuard } from "@/components/auth/RoleGuard";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,7 +26,7 @@ function CheckoutCancelContent() {
       );
       if (res.data.checkoutUrl) {
         toast.success("Reopening Stripe Checkout...");
-        window.location.href = res.data.checkoutUrl;
+        window.location.assign(res.data.checkoutUrl);
       } else {
         toast.error("Could not generate a new checkout link.");
         setIsRetrying(false);
@@ -96,7 +97,9 @@ export default function CheckoutCancelPage() {
         </div>
       }
     >
-      <CheckoutCancelContent />
+      <RoleGuard allowedRoles={["ATTENDEE"]}>
+        <CheckoutCancelContent />
+      </RoleGuard>
     </Suspense>
   );
 }

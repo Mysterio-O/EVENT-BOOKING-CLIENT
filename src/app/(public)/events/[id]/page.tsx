@@ -52,7 +52,7 @@ export default function EventDetailPage({
   }, [id]);
 
   useEffect(() => {
-    void loadEvent();
+    void Promise.resolve().then(() => loadEvent());
   }, [loadEvent]);
 
   if (isLoading) {
@@ -200,9 +200,11 @@ export default function EventDetailPage({
                   <p className="font-semibold text-sm truncate">
                     {event.organizer.name}
                   </p>
-                  <p className="text-xs text-muted-foreground truncate">
-                    {event.organizer.email}
-                  </p>
+                  {event.organizer.email && (
+                    <p className="text-xs text-muted-foreground truncate">
+                      {event.organizer.email}
+                    </p>
+                  )}
                 </div>
               </div>
               <Badge variant="outline" className="shrink-0 gap-1 text-emerald-700 border-emerald-200 bg-emerald-50">

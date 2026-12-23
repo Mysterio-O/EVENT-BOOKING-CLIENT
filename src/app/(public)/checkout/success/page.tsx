@@ -16,6 +16,7 @@ import { formatCurrency, formatDateTime } from "@/lib/format";
 import { BookingStatusBadge } from "@/components/bookings/BookingStatusBadge";
 import { PaymentStatusBadge } from "@/components/bookings/PaymentStatusBadge";
 import { TicketReceiptModal } from "@/components/bookings/TicketReceiptModal";
+import { RoleGuard } from "@/components/auth/RoleGuard";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,8 +29,10 @@ function CheckoutSuccessContent() {
   const sessionId = searchParams.get("session_id");
 
   const [booking, setBooking] = useState<BookingItem | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(Boolean(sessionId));
+  const [error, setError] = useState<string | null>(
+    sessionId ? null : "Missing Stripe session_id in checkout return URL."
+  );
   const [receiptOpen, setReceiptOpen] = useState(false);
   const hasVerifiedRef = useRef(false);
 
@@ -53,14 +56,9 @@ function CheckoutSuccessContent() {
   };
 
   useEffect(() => {
-    if (!sessionId) {
-      setError("Missing Stripe session_id in checkout return URL.");
-      setIsLoading(false);
-      return;
-    }
-    if (hasVerifiedRef.current) return;
+    if (!sessionId || hasVerifiedRef.current) return;
     hasVerifiedRef.current = true;
-    void verifyPayment(sessionId);
+    void Promise.resolve().then(() => verifyPayment(sessionId));
   }, [sessionId]);
 
   if (isLoading) {
@@ -212,7 +210,9 @@ export default function CheckoutSuccessPage() {
         </div>
       }
     >
-      <CheckoutSuccessContent />
+      <RoleGuard allowedRoles={["ATTENDEE"]}>
+        <CheckoutSuccessContent />
+      </RoleGuard>
     </Suspense>
   );
 }

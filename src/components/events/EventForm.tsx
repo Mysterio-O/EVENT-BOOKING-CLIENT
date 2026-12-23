@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { EVENT_CATEGORIES } from "@/lib/constants";
 import { toDateTimeLocalValue, toNumber } from "@/lib/format";
-import { eventFormSchema } from "@/validations/event.schema";
+import { editEventFormSchema, eventFormSchema } from "@/validations/event.schema";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,7 +71,13 @@ export function EventForm({ mode, initialEvent, redirectHref }: EventFormProps) 
       totalSeats,
     };
 
-    const parsed = eventFormSchema.safeParse(rawValues);
+    const isDateChanged =
+      mode === "create" ||
+      !initialEvent ||
+      eventDate !== toDateTimeLocalValue(initialEvent.eventDate);
+
+    const schema = isDateChanged ? eventFormSchema : editEventFormSchema;
+    const parsed = schema.safeParse(rawValues);
     if (!parsed.success) {
       const errs: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
@@ -102,11 +108,13 @@ export function EventForm({ mode, initialEvent, redirectHref }: EventFormProps) 
           city: parsed.data.city,
           imageUrl: parsed.data.imageUrl,
           price: parsed.data.price,
-          totalSeats: parsed.data.totalSeats,
         };
-        // Only send eventDate if changed from original
-        if (eventDate !== toDateTimeLocalValue(initialEvent.eventDate)) {
+        // Only send eventDate or totalSeats if changed from original
+        if (isDateChanged) {
           patchPayload.eventDate = isoDate;
+        }
+        if (parsed.data.totalSeats !== initialEvent.totalSeats) {
+          patchPayload.totalSeats = parsed.data.totalSeats;
         }
         await api.patch<EventItem>(`/events/${initialEvent.id}`, patchPayload);
         toast.success("Event updated successfully!");

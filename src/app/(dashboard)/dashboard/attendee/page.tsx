@@ -47,7 +47,7 @@ export default function AttendeeOverviewPage() {
   }, []);
 
   useEffect(() => {
-    void fetchStats();
+    void Promise.resolve().then(() => fetchStats());
   }, [fetchStats]);
 
   return (

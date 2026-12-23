@@ -37,7 +37,7 @@ export default function OrganizerEditEventPage({
   }, [id]);
 
   useEffect(() => {
-    void loadEvent();
+    void Promise.resolve().then(() => loadEvent());
   }, [loadEvent]);
 
   return (

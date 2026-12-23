@@ -118,7 +118,7 @@ function EventsListingContent() {
   ]);
 
   useEffect(() => {
-    void fetchEvents();
+    void Promise.resolve().then(() => fetchEvents());
   }, [fetchEvents]);
 
   const handleFilterChange = (patch: Partial<EventFilterState>) => {

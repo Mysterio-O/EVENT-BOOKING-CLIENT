@@ -89,7 +89,7 @@ export default function AdminBookingsPage() {
   }, [debouncedSearch, statusFilter, paymentFilter, page]);
 
   useEffect(() => {
-    void fetchBookings();
+    void Promise.resolve().then(() => fetchBookings());
   }, [fetchBookings]);
 
   const handleStatusUpdate = async (
