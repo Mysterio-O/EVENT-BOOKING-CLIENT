@@ -144,6 +144,7 @@ export default function AdminBookingsPage() {
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+              aria-label="Search bookings by attendee, email, or event title"
               placeholder="Search by attendee, email, or event title..."
               value={search}
               onChange={(e) => {
@@ -256,13 +257,14 @@ export default function AdminBookingsPage() {
                             <PaymentStatusBadge status={b.paymentStatus} />
                           </TableCell>
                           <TableCell className="text-right whitespace-nowrap">
-                            <div className="inline-flex items-center gap-1">
+                            <div className="inline-flex items-center gap-2">
                               {b.status === "PAID" && (
                                 <Button
                                   size="sm"
                                   variant="ghost"
                                   disabled={busy}
                                   title="Approve Ticket"
+                                  aria-label={`Approve ticket for ${b.user?.name || "attendee"}`}
                                   onClick={() =>
                                     handleStatusUpdate(b.id, "APPROVED")
                                   }
@@ -276,6 +278,7 @@ export default function AdminBookingsPage() {
                                   variant="ghost"
                                   disabled={busy}
                                   title="Mark Completed"
+                                  aria-label={`Mark booking completed for ${b.user?.name || "attendee"}`}
                                   onClick={() =>
                                     handleStatusUpdate(b.id, "COMPLETED")
                                   }
@@ -291,6 +294,7 @@ export default function AdminBookingsPage() {
                                   variant="ghost"
                                   disabled={busy}
                                   title="Cancel Booking"
+                                  aria-label={`Cancel booking for ${b.user?.name || "attendee"}`}
                                   onClick={() =>
                                     setConfirmAction({
                                       type: "cancel",
@@ -308,6 +312,7 @@ export default function AdminBookingsPage() {
                                   variant="ghost"
                                   disabled={busy}
                                   title="Delete Record"
+                                  aria-label={`Delete booking record for ${b.user?.name || "attendee"}`}
                                   onClick={() =>
                                     setConfirmAction({
                                       type: "delete",

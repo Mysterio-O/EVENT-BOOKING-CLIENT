@@ -60,6 +60,7 @@ export function EventFilterBar({
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            aria-label="Search events by title, venue, or city"
             placeholder="Search events by title, venue, or city..."
             value={filters.search}
             onChange={(e) => onChange({ search: e.target.value })}
@@ -130,6 +131,7 @@ export function EventFilterBar({
       {showAdvanced && (
         <div className="grid grid-cols-1 gap-3 border-t border-border/70 pt-3 sm:grid-cols-3">
           <Input
+            aria-label="Filter by city"
             placeholder="Filter by city (e.g., Dhaka, Austin)"
             value={filters.city}
             onChange={(e) => onChange({ city: e.target.value })}
@@ -137,6 +139,7 @@ export function EventFilterBar({
           <Input
             type="number"
             min={0}
+            aria-label="Minimum ticket price"
             placeholder="Min price ($)"
             value={filters.minPrice}
             onChange={(e) => onChange({ minPrice: e.target.value })}
@@ -144,6 +147,7 @@ export function EventFilterBar({
           <Input
             type="number"
             min={0}
+            aria-label="Maximum ticket price"
             placeholder="Max price ($)"
             value={filters.maxPrice}
             onChange={(e) => onChange({ maxPrice: e.target.value })}

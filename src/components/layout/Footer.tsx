@@ -24,9 +24,9 @@ export function Footer() {
           </div>
 
           <div className="space-y-2.5">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Explore
-            </h4>
+            </h3>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link
@@ -64,9 +64,9 @@ export function Footer() {
           </div>
 
           <div className="space-y-2.5">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Account
-            </h4>
+            </h3>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link

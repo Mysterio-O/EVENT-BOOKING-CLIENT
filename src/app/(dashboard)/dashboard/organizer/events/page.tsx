@@ -139,6 +139,7 @@ export default function OrganizerEventsPage() {
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+              aria-label="Search your events"
               placeholder="Search your events..."
               value={search}
               onChange={(e) => {
@@ -262,6 +263,7 @@ export default function OrganizerEventsPage() {
                             <Button
                               variant="ghost"
                               size="sm"
+                              aria-label={`Delete ${ev.title}`}
                               className="text-destructive hover:text-destructive hover:bg-destructive/10"
                               onClick={() =>
                                 setConfirmAction({ type: "delete", event: ev })

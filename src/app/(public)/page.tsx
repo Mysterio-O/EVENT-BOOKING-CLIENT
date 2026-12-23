@@ -94,6 +94,7 @@ export default function HomePage() {
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
                 <Input
+                  aria-label="Search events by keyword or city"
                   value={heroSearch}
                   onChange={(e) => setHeroSearch(e.target.value)}
                   placeholder="Search concerts, conferences, cities..."

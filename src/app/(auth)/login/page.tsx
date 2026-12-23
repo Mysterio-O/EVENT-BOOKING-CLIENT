@@ -88,7 +88,7 @@ function LoginFormContent() {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h2 className="text-2xl font-bold tracking-tight">Welcome back</h2>
+        <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
         <p className="text-sm text-muted-foreground">
           Sign in to your EventHive account to book tickets or manage events.
         </p>

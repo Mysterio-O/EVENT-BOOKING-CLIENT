@@ -179,6 +179,7 @@ export function BookingWidget({ event }: BookingWidgetProps) {
                   variant="outline"
                   size="icon"
                   className="size-8"
+                  aria-label="Decrease ticket quantity"
                   disabled={quantity <= 1}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 >
@@ -190,6 +191,7 @@ export function BookingWidget({ event }: BookingWidgetProps) {
                   variant="outline"
                   size="icon"
                   className="size-8"
+                  aria-label="Increase ticket quantity"
                   disabled={quantity >= maxOrderQty}
                   onClick={() => setQuantity((q) => Math.min(maxOrderQty, q + 1))}
                 >

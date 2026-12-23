@@ -24,6 +24,8 @@ export function EventCard({ event }: { event: EventItem }) {
           <img
             src={imgSrc}
             alt={event.title}
+            loading="lazy"
+            decoding="async"
             onError={() => setImgSrc("/placeholder-event.svg")}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />

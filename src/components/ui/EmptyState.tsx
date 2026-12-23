@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -35,7 +36,7 @@ export function EmptyState({
       )}
       {actionLabel && actionHref && !onAction && (
         <Button className="mt-5" asChild>
-          <a href={actionHref}>{actionLabel}</a>
+          <Link href={actionHref}>{actionLabel}</Link>
         </Button>
       )}
     </div>

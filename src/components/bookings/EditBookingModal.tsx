@@ -32,13 +32,19 @@ export function EditBookingModal({
   onOpenChange,
   onUpdated,
 }: EditBookingModalProps) {
-  const [quantity, setQuantity] = useState(booking?.quantity ?? 1);
+  const [quantityInput, setQuantityInput] = useState(
+    String(booking?.quantity ?? 1)
+  );
   const [attendeePhone, setAttendeePhone] = useState(booking?.attendeePhone || "");
   const [notes, setNotes] = useState(booking?.notes || "");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
 
   const canEditQuantity = booking?.status === "PENDING";
+  const maxEditableQty = Math.min(
+    10,
+    Math.max(1, booking?.event?.availableSeats ?? 10)
+  );
 
   if (!booking) return null;
 
@@ -46,16 +52,18 @@ export function EditBookingModal({
     e.preventDefault();
     setFieldErrors({});
 
+    const parsedQty = Number(quantityInput);
+
     const payload: Record<string, unknown> = {
       attendeePhone: attendeePhone.trim() || null,
       notes: notes.trim() || null,
     };
     if (canEditQuantity) {
-      payload.quantity = quantity;
+      payload.quantity = parsedQty;
     }
 
     const parsed = editBookingSchema.safeParse({
-      quantity: canEditQuantity ? quantity : undefined,
+      quantity: canEditQuantity ? parsedQty : undefined,
       attendeePhone: attendeePhone.trim() || undefined,
       notes: notes.trim() || undefined,
     });
@@ -67,6 +75,13 @@ export function EditBookingModal({
         if (key && !errs[key]) errs[key] = issue.message;
       }
       setFieldErrors(errs);
+      return;
+    }
+
+    if (canEditQuantity && parsedQty > maxEditableQty) {
+      setFieldErrors({
+        quantity: `Only ${maxEditableQty} ticket(s) available for this event`,
+      });
       return;
     }
 
@@ -107,14 +122,14 @@ export function EditBookingModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           {canEditQuantity && (
             <div className="space-y-1.5">
-              <Label htmlFor="edit-qty">Ticket Quantity (1–10)</Label>
+              <Label htmlFor="edit-qty">Ticket Quantity (1–{maxEditableQty})</Label>
               <Input
                 id="edit-qty"
                 type="number"
                 min={1}
-                max={10}
-                value={quantity}
-                onChange={(e) => setQuantity(Number(e.target.value))}
+                max={maxEditableQty}
+                value={quantityInput}
+                onChange={(e) => setQuantityInput(e.target.value)}
               />
               {fieldErrors.quantity && (
                 <p className="text-xs text-destructive">

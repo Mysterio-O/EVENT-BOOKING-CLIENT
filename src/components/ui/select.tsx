@@ -5,21 +5,50 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
+function extractSelectItems(
+  children: React.ReactNode,
+  map: Record<string, React.ReactNode> = {}
+): Record<string, React.ReactNode> {
+  React.Children.forEach(children, (child) => {
+    if (!React.isValidElement(child)) return
+    const props = child.props as {
+      value?: unknown
+      children?: React.ReactNode
+    }
+    if (child.type === SelectItem && typeof props.value === "string") {
+      map[props.value] = props.children
+    } else if (props.children) {
+      extractSelectItems(props.children, map)
+    }
+  })
+  return map
+}
+
 function Select({
   onValueChange,
+  items,
+  children,
   ...props
 }: Omit<SelectPrimitive.Root.Props<string>, "onValueChange"> & {
   onValueChange?: (value: string) => void
 }) {
+  const derivedItems = React.useMemo(
+    () => (items !== undefined ? items : extractSelectItems(children)),
+    [items, children]
+  )
+
   return (
     <SelectPrimitive.Root
+      items={derivedItems}
       onValueChange={(val) => {
         if (val !== null && onValueChange) {
           onValueChange(val)
         }
       }}
       {...props}
-    />
+    >
+      {children}
+    </SelectPrimitive.Root>
   )
 }
 

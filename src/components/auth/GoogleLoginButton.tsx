@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { GoogleLogin, type CredentialResponse } from "@react-oauth/google";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
@@ -18,6 +18,25 @@ export function GoogleLoginButton({
 }: GoogleLoginButtonProps) {
   const { googleLogin } = useAuth();
   const [isPending, setIsPending] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [buttonWidth, setButtonWidth] = useState<number>(280);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      const measured = Math.floor(el.getBoundingClientRect().width);
+      if (measured > 0) {
+        setButtonWidth(Math.min(360, Math.max(220, measured)));
+      }
+    };
+
+    updateWidth();
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   if (!clientId) {
@@ -52,7 +71,8 @@ export function GoogleLoginButton({
 
   return (
     <div
-      className={`flex justify-center ${
+      ref={containerRef}
+      className={`flex w-full max-w-full justify-center overflow-hidden ${
         isPending ? "pointer-events-none opacity-60" : ""
       }`}
     >
@@ -63,7 +83,7 @@ export function GoogleLoginButton({
         shape="rectangular"
         theme="outline"
         size="large"
-        width="360"
+        width={String(buttonWidth)}
       />
     </div>
   );

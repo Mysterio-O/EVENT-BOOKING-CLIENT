@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { EventCard } from "@/components/events/EventCard";
@@ -16,30 +16,56 @@ import type { EventItem, PaginationMeta } from "@/types";
 
 const DEFAULT_LIMIT = 9;
 
+function parseFiltersFromParams(sp: URLSearchParams): {
+  filters: EventFilterState;
+  page: number;
+} {
+  return {
+    filters: {
+      search: sp.get("search") || "",
+      category: sp.get("category") || "",
+      city: sp.get("city") || "",
+      minPrice: sp.get("minPrice") || "",
+      maxPrice: sp.get("maxPrice") || "",
+      sortBy: sp.get("sortBy") || "eventDate",
+      sortOrder: sp.get("sortOrder") || "asc",
+    },
+    page: Math.max(1, Number(sp.get("page")) || 1),
+  };
+}
+
 function EventsListingContent() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const searchParamsString = searchParams.toString();
 
-  const [filters, setFilters] = useState<EventFilterState>({
-    search: searchParams.get("search") || "",
-    category: searchParams.get("category") || "",
-    city: searchParams.get("city") || "",
-    minPrice: searchParams.get("minPrice") || "",
-    maxPrice: searchParams.get("maxPrice") || "",
-    sortBy: searchParams.get("sortBy") || "eventDate",
-    sortOrder: searchParams.get("sortOrder") || "asc",
-  });
-  const [page, setPage] = useState<number>(
-    Math.max(1, Number(searchParams.get("page")) || 1)
-  );
-  const [debouncedSearch, setDebouncedSearch] = useState(filters.search);
-  const [debouncedCity, setDebouncedCity] = useState(filters.city);
+  const initial = parseFiltersFromParams(searchParams);
+  const [filters, setFilters] = useState<EventFilterState>(initial.filters);
+  const [page, setPage] = useState<number>(initial.page);
+  const [debouncedSearch, setDebouncedSearch] = useState(initial.filters.search);
+  const [debouncedCity, setDebouncedCity] = useState(initial.filters.city);
+
+  const lastPushedQsRef = useRef<string>(searchParamsString);
+  const abortRef = useRef<AbortController | null>(null);
 
   const [events, setEvents] = useState<EventItem[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Sync external URL changes (Footer category links, Browser Back/Forward)
+  useEffect(() => {
+    if (searchParamsString === lastPushedQsRef.current) return;
+    lastPushedQsRef.current = searchParamsString;
+    const next = parseFiltersFromParams(new URLSearchParams(searchParamsString));
+    void Promise.resolve().then(() => {
+      setFilters(next.filters);
+      setDebouncedSearch(next.filters.search);
+      setDebouncedCity(next.filters.city);
+      setPage(next.page);
+    });
+  }, [searchParamsString]);
 
   // Debounce text inputs (350ms) before syncing URL and querying backend
   useEffect(() => {
@@ -63,7 +89,10 @@ function EventsListingContent() {
     if (page > 1) params.set("page", String(page));
 
     const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    if (qs !== lastPushedQsRef.current) {
+      lastPushedQsRef.current = qs;
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    }
   }, [
     debouncedSearch,
     debouncedCity,
@@ -78,11 +107,26 @@ function EventsListingContent() {
   ]);
 
   const fetchEvents = useCallback(async () => {
+    if (
+      filters.minPrice !== "" &&
+      filters.maxPrice !== "" &&
+      Number(filters.minPrice) > Number(filters.maxPrice)
+    ) {
+      setError("Minimum price cannot be greater than maximum price.");
+      setIsLoading(false);
+      return;
+    }
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setIsLoading(true);
     setError(null);
     try {
       const res = await api.get<EventItem[]>("/events", {
         skipAuth: true,
+        signal: controller.signal,
         params: {
           search: debouncedSearch.trim() || undefined,
           category: filters.category || undefined,
@@ -95,16 +139,21 @@ function EventsListingContent() {
           limit: DEFAULT_LIMIT,
         },
       });
-      setEvents(res.data || []);
-      setMeta(res.meta || null);
+      if (!controller.signal.aborted) {
+        setEvents(res.data || []);
+        setMeta(res.meta || null);
+      }
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof ApiError
           ? err.message
           : "Failed to load events. Please try again."
       );
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   }, [
     debouncedSearch,
@@ -119,6 +168,9 @@ function EventsListingContent() {
 
   useEffect(() => {
     void Promise.resolve().then(() => fetchEvents());
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [fetchEvents]);
 
   const handleFilterChange = (patch: Partial<EventFilterState>) => {

@@ -82,9 +82,9 @@ function RegisterFormContent() {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h2 className="text-2xl font-bold tracking-tight">
+        <h1 className="text-2xl font-bold tracking-tight">
           Create your account
-        </h2>
+        </h1>
         <p className="text-sm text-muted-foreground">
           Join EventHive as an Attendee to book tickets, or as an Organizer to
           host live events.
@@ -117,6 +117,7 @@ function RegisterFormContent() {
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
+              aria-pressed={role === "ATTENDEE"}
               onClick={() => setRole("ATTENDEE")}
               className={`flex flex-col items-start gap-1 rounded-xl border p-3.5 text-left transition-all ${
                 role === "ATTENDEE"
@@ -136,6 +137,7 @@ function RegisterFormContent() {
             </button>
             <button
               type="button"
+              aria-pressed={role === "ORGANIZER"}
               onClick={() => setRole("ORGANIZER")}
               className={`flex flex-col items-start gap-1 rounded-xl border p-3.5 text-left transition-all ${
                 role === "ORGANIZER"

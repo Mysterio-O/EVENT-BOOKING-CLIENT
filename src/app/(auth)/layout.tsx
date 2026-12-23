@@ -31,9 +31,9 @@ export default function AuthLayout({
           <p className="font-mono text-xs uppercase tracking-widest text-rose-400">
             Verified Live Ticketing
           </p>
-          <h1 className="text-4xl font-bold leading-tight tracking-tight">
+          <p className="text-4xl font-bold leading-tight tracking-tight">
             Every seat accounted for. Every ticket verified in real time.
-          </h1>
+          </p>
           <p className="text-sm leading-relaxed text-zinc-400">
             Browse curated conferences, concerts, and workshops, check out
             securely via Stripe Sandbox, and track ticket approvals from one
