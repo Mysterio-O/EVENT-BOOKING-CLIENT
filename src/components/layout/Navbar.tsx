@@ -93,18 +93,20 @@ export function Navbar() {
                 </Link>
               </Button>
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-2 rounded-full border border-border bg-card p-1 pr-3 text-left transition-colors hover:bg-muted focus:outline-none">
-                    <Avatar className="size-7">
-                      <AvatarImage src={user.avatarUrl || undefined} alt={user.name} />
-                      <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
-                        {getInitials(user.name)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="max-w-[120px] truncate text-xs font-semibold">
-                      {user.name}
-                    </span>
-                  </button>
+                <DropdownMenuTrigger
+                  render={
+                    <button className="flex items-center gap-2 rounded-full border border-border bg-card p-1 pr-3 text-left transition-colors hover:bg-muted focus:outline-none" />
+                  }
+                >
+                  <Avatar className="size-7">
+                    <AvatarImage src={user.avatarUrl || undefined} alt={user.name} />
+                    <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                      {getInitials(user.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="max-w-[120px] truncate text-xs font-semibold">
+                    {user.name}
+                  </span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel className="space-y-1">
@@ -119,17 +121,17 @@ export function Navbar() {
                     </Badge>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href={dashboardHref} className="cursor-pointer">
-                      <LayoutDashboard className="mr-2 size-4" />
-                      My Dashboard
-                    </Link>
+                  <DropdownMenuItem
+                    render={<Link href={dashboardHref} className="cursor-pointer" />}
+                  >
+                    <LayoutDashboard className="mr-2 size-4" />
+                    My Dashboard
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/dashboard/profile" className="cursor-pointer">
-                      <UserIcon className="mr-2 size-4" />
-                      Profile Settings
-                    </Link>
+                  <DropdownMenuItem
+                    render={<Link href="/dashboard/profile" className="cursor-pointer" />}
+                  >
+                    <UserIcon className="mr-2 size-4" />
+                    Profile Settings
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
@@ -157,10 +159,12 @@ export function Navbar() {
         {/* Mobile Menu Trigger */}
         <div className="md:hidden">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Open menu">
-                <Menu className="size-5" />
-              </Button>
+            <SheetTrigger
+              render={
+                <Button variant="ghost" size="icon" aria-label="Open menu" />
+              }
+            >
+              <Menu className="size-5" />
             </SheetTrigger>
             <SheetContent side="right" className="w-72">
               <SheetHeader className="text-left">

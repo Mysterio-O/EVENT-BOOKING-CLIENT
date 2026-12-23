@@ -35,10 +35,16 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
               <span className="font-bold text-sm">EventHive Dashboard</span>
             </div>
             <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Open navigation">
-                  <Menu className="size-5" />
-                </Button>
+              <SheetTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Open navigation"
+                  />
+                }
+              >
+                <Menu className="size-5" />
               </SheetTrigger>
               <SheetContent side="left" className="w-72 p-0">
                 <SheetTitle className="sr-only">Dashboard Navigation</SheetTitle>
