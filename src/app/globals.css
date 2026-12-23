@@ -85,6 +85,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  ::selection {
+    background-color: color-mix(in oklch, var(--primary) 18%, transparent);
+    color: var(--foreground);
+  }
   body {
     @apply bg-background text-foreground;
   }
@@ -97,12 +101,15 @@
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
+  *:not(.animate-spin),
+  *:not(.animate-spin)::before,
+  *:not(.animate-spin)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .animate-spin {
+    animation-duration: 1.6s !important;
   }
 }
 

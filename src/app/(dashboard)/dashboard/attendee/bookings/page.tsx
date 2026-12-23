@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   CreditCard,
@@ -59,33 +59,47 @@ export default function AttendeeBookingsPage() {
     booking: BookingItem;
   } | null>(null);
   const [isActionLoading, setIsActionLoading] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   const fetchBookings = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setIsLoading(true);
     setError(null);
     try {
       const res = await api.get<BookingItem[]>("/bookings/my-bookings", {
+        signal: controller.signal,
         params: {
           status: statusFilter === "ALL" ? undefined : statusFilter,
           page,
           limit: 8,
         },
       });
-      setBookings(res.data || []);
-      setMeta(res.meta || null);
+      if (!controller.signal.aborted) {
+        setBookings(res.data || []);
+        setMeta(res.meta || null);
+      }
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof ApiError
           ? err.message
           : "Failed to load your bookings."
       );
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   }, [statusFilter, page]);
 
   useEffect(() => {
     void Promise.resolve().then(() => fetchBookings());
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [fetchBookings]);
 
   const handlePayNow = async (bookingId: string) => {

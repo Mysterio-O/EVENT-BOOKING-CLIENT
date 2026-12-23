@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Search,
   CheckCircle2,
@@ -56,6 +56,7 @@ export default function AdminBookingsPage() {
     type: "cancel" | "delete";
     booking: BookingItem;
   } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 350);
@@ -63,10 +64,15 @@ export default function AdminBookingsPage() {
   }, [search]);
 
   const fetchBookings = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setIsLoading(true);
     setError(null);
     try {
       const res = await api.get<BookingItem[]>("/bookings", {
+        signal: controller.signal,
         params: {
           search: debouncedSearch.trim() || undefined,
           status: statusFilter === "ALL" ? undefined : statusFilter,
@@ -75,21 +81,29 @@ export default function AdminBookingsPage() {
           limit: 10,
         },
       });
-      setBookings(res.data || []);
-      setMeta(res.meta || null);
+      if (!controller.signal.aborted) {
+        setBookings(res.data || []);
+        setMeta(res.meta || null);
+      }
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof ApiError
           ? err.message
           : "Failed to load global bookings ledger."
       );
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   }, [debouncedSearch, statusFilter, paymentFilter, page]);
 
   useEffect(() => {
     void Promise.resolve().then(() => fetchBookings());
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [fetchBookings]);
 
   const handleStatusUpdate = async (
@@ -161,7 +175,7 @@ export default function AdminBookingsPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-44">
+            <SelectTrigger aria-label="Filter bookings by status" className="w-full sm:w-44">
               <SelectValue placeholder="Booking Status" />
             </SelectTrigger>
             <SelectContent>
@@ -180,7 +194,7 @@ export default function AdminBookingsPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-44">
+            <SelectTrigger aria-label="Filter bookings by payment status" className="w-full sm:w-44">
               <SelectValue placeholder="Payment Status" />
             </SelectTrigger>
             <SelectContent>

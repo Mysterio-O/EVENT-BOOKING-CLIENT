@@ -19,6 +19,12 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <RoleGuard>
       <div className="flex min-h-screen bg-background">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-md"
+        >
+          Skip to main content
+        </a>
         {/* Desktop persistent sidebar */}
         <aside className="hidden lg:block lg:w-64 lg:shrink-0 border-r border-sidebar-border sticky top-0 h-screen">
           <DashboardSidebar />
@@ -53,7 +59,10 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
             </Sheet>
           </header>
 
-          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          <main
+            id="main-content"
+            className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto"
+          >
             {children}
           </main>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   PlusCircle,
@@ -57,6 +57,7 @@ export default function OrganizerEventsPage() {
     event: EventItem;
   } | null>(null);
   const [isActionLoading, setIsActionLoading] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 350);
@@ -64,10 +65,15 @@ export default function OrganizerEventsPage() {
   }, [search]);
 
   const fetchMyEvents = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setIsLoading(true);
     setError(null);
     try {
       const res = await api.get<EventItem[]>("/events/my-events", {
+        signal: controller.signal,
         params: {
           search: debouncedSearch.trim() || undefined,
           status: statusFilter === "ALL" ? undefined : statusFilter,
@@ -75,19 +81,27 @@ export default function OrganizerEventsPage() {
           limit: 10,
         },
       });
-      setEvents(res.data || []);
-      setMeta(res.meta || null);
+      if (!controller.signal.aborted) {
+        setEvents(res.data || []);
+        setMeta(res.meta || null);
+      }
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof ApiError ? err.message : "Failed to load your events."
       );
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   }, [debouncedSearch, statusFilter, page]);
 
   useEffect(() => {
     void Promise.resolve().then(() => fetchMyEvents());
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [fetchMyEvents]);
 
   const handleConfirm = async () => {
@@ -156,7 +170,7 @@ export default function OrganizerEventsPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-44">
+            <SelectTrigger aria-label="Filter events by status" className="w-full sm:w-44">
               <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
             <SelectContent>

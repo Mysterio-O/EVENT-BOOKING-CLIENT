@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Search, Pencil, Ban, Trash2, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
@@ -51,6 +51,7 @@ export default function AdminEventsPage() {
     event: EventItem;
   } | null>(null);
   const [isActionLoading, setIsActionLoading] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 350);
@@ -58,10 +59,15 @@ export default function AdminEventsPage() {
   }, [search]);
 
   const fetchAllEvents = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setIsLoading(true);
     setError(null);
     try {
       const res = await api.get<EventItem[]>("/events/admin/all", {
+        signal: controller.signal,
         params: {
           search: debouncedSearch.trim() || undefined,
           category: categoryFilter === "ALL" ? undefined : categoryFilter,
@@ -70,19 +76,27 @@ export default function AdminEventsPage() {
           limit: 10,
         },
       });
-      setEvents(res.data || []);
-      setMeta(res.meta || null);
+      if (!controller.signal.aborted) {
+        setEvents(res.data || []);
+        setMeta(res.meta || null);
+      }
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof ApiError ? err.message : "Failed to load platform events."
       );
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   }, [debouncedSearch, categoryFilter, statusFilter, page]);
 
   useEffect(() => {
     void Promise.resolve().then(() => fetchAllEvents());
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [fetchAllEvents]);
 
   const handleConfirm = async () => {
@@ -141,7 +155,7 @@ export default function AdminEventsPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-44">
+            <SelectTrigger aria-label="Filter events by category" className="w-full sm:w-44">
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
             <SelectContent>
@@ -160,7 +174,7 @@ export default function AdminEventsPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-40">
+            <SelectTrigger aria-label="Filter events by status" className="w-full sm:w-40">
               <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
             <SelectContent>

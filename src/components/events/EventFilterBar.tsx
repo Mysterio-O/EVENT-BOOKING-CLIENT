@@ -75,7 +75,7 @@ export function EventFilterBar({
             onChange({ category: val === "ALL" ? "" : val })
           }
         >
-          <SelectTrigger className="w-full md:w-44">
+          <SelectTrigger aria-label="Filter by category" className="w-full md:w-44">
             <SelectValue placeholder="All Categories" />
           </SelectTrigger>
           <SelectContent>
@@ -90,7 +90,7 @@ export function EventFilterBar({
 
         {/* Sort Select */}
         <Select value={sortValue} onValueChange={handleSortChange}>
-          <SelectTrigger className="w-full md:w-48">
+          <SelectTrigger aria-label="Sort events" className="w-full md:w-48">
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
           <SelectContent>

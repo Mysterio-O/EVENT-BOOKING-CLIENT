@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, CheckCheck, XCircle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
@@ -37,6 +37,7 @@ export default function OrganizerBookingsPage() {
 
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [cancelTarget, setCancelTarget] = useState<BookingItem | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     api
@@ -46,10 +47,15 @@ export default function OrganizerBookingsPage() {
   }, []);
 
   const fetchBookings = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setIsLoading(true);
     setError(null);
     try {
       const res = await api.get<BookingItem[]>("/bookings/organizer-bookings", {
+        signal: controller.signal,
         params: {
           eventId: eventFilter === "ALL" ? undefined : eventFilter,
           status: statusFilter === "ALL" ? undefined : statusFilter,
@@ -57,21 +63,29 @@ export default function OrganizerBookingsPage() {
           limit: 10,
         },
       });
-      setBookings(res.data || []);
-      setMeta(res.meta || null);
+      if (!controller.signal.aborted) {
+        setBookings(res.data || []);
+        setMeta(res.meta || null);
+      }
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof ApiError
           ? err.message
           : "Failed to load bookings for your events."
       );
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   }, [eventFilter, statusFilter, page]);
 
   useEffect(() => {
     void Promise.resolve().then(() => fetchBookings());
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [fetchBookings]);
 
   const handleStatusChange = async (
@@ -120,7 +134,7 @@ export default function OrganizerBookingsPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-72">
+            <SelectTrigger aria-label="Filter bookings by event" className="w-full sm:w-72">
               <SelectValue placeholder="Filter by Event" />
             </SelectTrigger>
             <SelectContent>
@@ -140,7 +154,7 @@ export default function OrganizerBookingsPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-48">
+            <SelectTrigger aria-label="Filter bookings by status" className="w-full sm:w-48">
               <SelectValue placeholder="Filter by Status" />
             </SelectTrigger>
             <SelectContent>

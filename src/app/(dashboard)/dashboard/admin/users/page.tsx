@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Search, ShieldBan, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
@@ -50,6 +50,7 @@ export default function AdminUsersPage() {
 
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
   const [blockTarget, setBlockTarget] = useState<User | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 350);
@@ -57,10 +58,15 @@ export default function AdminUsersPage() {
   }, [search]);
 
   const fetchUsers = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setIsLoading(true);
     setError(null);
     try {
       const res = await api.get<User[]>("/users", {
+        signal: controller.signal,
         params: {
           search: debouncedSearch.trim() || undefined,
           role: roleFilter === "ALL" ? undefined : roleFilter,
@@ -69,19 +75,27 @@ export default function AdminUsersPage() {
           limit: 10,
         },
       });
-      setUsers(res.data || []);
-      setMeta(res.meta || null);
+      if (!controller.signal.aborted) {
+        setUsers(res.data || []);
+        setMeta(res.meta || null);
+      }
     } catch (err) {
+      if (controller.signal.aborted) return;
       setError(
         err instanceof ApiError ? err.message : "Failed to load users."
       );
     } finally {
-      setIsLoading(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
   }, [debouncedSearch, roleFilter, blockedFilter, page]);
 
   useEffect(() => {
     void Promise.resolve().then(() => fetchUsers());
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [fetchUsers]);
 
   const handleRoleChange = async (targetUser: User, newRole: Role) => {
@@ -156,7 +170,7 @@ export default function AdminUsersPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-44">
+            <SelectTrigger aria-label="Filter users by role" className="w-full sm:w-44">
               <SelectValue placeholder="All Roles" />
             </SelectTrigger>
             <SelectContent>
@@ -173,7 +187,7 @@ export default function AdminUsersPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-full sm:w-44">
+            <SelectTrigger aria-label="Filter users by account status" className="w-full sm:w-44">
               <SelectValue placeholder="Account Status" />
             </SelectTrigger>
             <SelectContent>
@@ -247,7 +261,10 @@ export default function AdminUsersPage() {
                                 handleRoleChange(u, val as Role)
                               }
                             >
-                              <SelectTrigger className="h-8 w-36 text-xs">
+                              <SelectTrigger
+                                aria-label={`Change role for ${u.name}`}
+                                className="h-8 w-36 text-xs"
+                              >
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
