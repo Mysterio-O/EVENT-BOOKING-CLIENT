@@ -1,8 +1,14 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { Ticket } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { getDashboardHomeByRole } from "@/lib/constants";
 
 export function Footer() {
+  const { user, isLoading } = useAuth();
+  const dashboardHref = user ? getDashboardHomeByRole(user.role) : "/dashboard";
   return (
     <footer className="border-t border-border/80 bg-card mt-auto">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -68,30 +74,50 @@ export function Footer() {
               Account
             </h3>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  href="/login"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  Sign In
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/register"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  Create Account
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/dashboard"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  My Dashboard
-                </Link>
-              </li>
+              {isLoading ? (
+                <li className="space-y-2">
+                  <div className="h-4 w-24 animate-pulse rounded bg-muted" />
+                  <div className="h-4 w-28 animate-pulse rounded bg-muted" />
+                </li>
+              ) : user ? (
+                <>
+                  <li>
+                    <Link
+                      href={dashboardHref}
+                      className="text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      My Dashboard
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/dashboard/profile"
+                      className="text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      Profile Settings
+                    </Link>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    <Link
+                      href="/login"
+                      className="text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      Sign In
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/register"
+                      className="text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      Create Account
+                    </Link>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
         </div>

@@ -61,7 +61,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
 
           <main
             id="main-content"
-            className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto"
+            className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[90vw] w-full mx-auto"
           >
             {children}
           </main>
@@ -79,7 +79,7 @@ export default function DashboardLayout({
   return (
     <Suspense
       fallback={
-        <div className="p-6 space-y-6 max-w-7xl mx-auto">
+        <div className="p-6 space-y-6 max-w-[90vw] w-full mx-auto">
           <SkeletonStatGrid count={4} />
           <SkeletonTable rows={4} />
         </div>

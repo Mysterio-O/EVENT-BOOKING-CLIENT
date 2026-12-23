@@ -114,20 +114,61 @@
 }
 
 @media print {
-  body * {
-    visibility: hidden;
+  @page {
+    margin: 12mm;
   }
-  #printable-ticket-receipt,
-  #printable-ticket-receipt * {
-    visibility: visible;
+
+  html,
+  body {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
   }
+
+  body:has(#printable-ticket-receipt) > *:not(:has(#printable-ticket-receipt)) {
+    display: none !important;
+  }
+
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-header"],
+  [data-slot="dialog-close"] {
+    display: none !important;
+  }
+
+  [data-slot="dialog-content"]:has(#printable-ticket-receipt) {
+    position: static !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    transform: none !important;
+    translate: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    display: block !important;
+  }
+
   #printable-ticket-receipt {
-    position: fixed;
-    inset: 0;
-    margin: 0;
-    padding: 24px;
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 600px !important;
+    margin: 0 auto !important;
+    padding: 24px !important;
     background: #ffffff !important;
     box-shadow: none !important;
-    border: none !important;
+    border: 1px solid #e5e7eb !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
