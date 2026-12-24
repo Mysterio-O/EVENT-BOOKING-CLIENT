@@ -20,6 +20,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -109,17 +110,19 @@ export function Navbar() {
                   </span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel className="space-y-1">
-                    <p className="text-sm font-semibold leading-none truncate">
-                      {user.name}
-                    </p>
-                    <p className="text-xs font-normal text-muted-foreground truncate">
-                      {user.email}
-                    </p>
-                    <Badge variant="secondary" className="mt-1 text-[10px]">
-                      {ROLE_LABELS[user.role]}
-                    </Badge>
-                  </DropdownMenuLabel>
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel className="space-y-1">
+                      <p className="text-sm font-semibold leading-none truncate">
+                        {user.name}
+                      </p>
+                      <p className="text-xs font-normal text-muted-foreground truncate">
+                        {user.email}
+                      </p>
+                      <Badge variant="secondary" className="mt-1 text-[10px]">
+                        {ROLE_LABELS[user.role]}
+                      </Badge>
+                    </DropdownMenuLabel>
+                  </DropdownMenuGroup>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     render={<Link href={dashboardHref} className="cursor-pointer" />}
